@@ -1,0 +1,138 @@
+Metadata-Version: 2.4
+Name: todo-backend
+Version: 0.1.0
+Summary: Phase II Backend - FastAPI REST API for Evolution of Todo
+Author: Evolution of Todo Project
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.109.0
+Requires-Dist: uvicorn[standard]>=0.25.0
+Requires-Dist: sqlmodel>=0.0.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: pydantic[email]>=2.0.0
+Requires-Dist: bcrypt>=4.0.0
+Requires-Dist: python-jose[cryptography]>=3.3.0
+Requires-Dist: python-multipart>=0.0.0
+Requires-Dist: psycopg[binary]>=3.1.0
+Requires-Dist: asyncpg>=0.29.0
+Requires-Dist: pydantic-settings>=2.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Requires-Dist: ruff>=0.1.0; extra == "dev"
+Requires-Dist: black>=23.0.0; extra == "dev"
+Requires-Dist: mypy>=1.8.0; extra == "dev"
+Requires-Dist: httpx>=0.26.0; extra == "dev"
+
+# Evolution of Todo - Phase II Backend
+
+This is the FastAPI backend for Phase II of the Evolution of Todo project.
+
+## Quick Start
+
+### 1. Install Dependencies
+
+```bash
+cd backend
+pip install -e .
+```
+
+### 2. Configure Environment
+
+Copy `.env.example` to `.env` and fill in your Neon PostgreSQL connection URL:
+
+```bash
+cp .env.example .env
+# Edit .env with your DATABASE_URL and AUTH_SECRET
+```
+
+### 3. Initialize Database
+
+```bash
+python -m src.db.init
+```
+
+Or just start the server - it will initialize the database automatically.
+
+### 4. Run the Server
+
+```bash
+uvicorn src.main:app --reload
+```
+
+The API will be available at `http://localhost:8000`
+
+## API Documentation
+
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `AUTH_SECRET` | Secret for JWT token signing |
+| `JWT_ALGORITHM` | JWT algorithm (default: HS256) |
+| `JWT_EXPIRATION_DAYS` | Token expiration in days (default: 7) |
+| `API_HOST` | Server host (default: 0.0.0.0) |
+| `API_PORT` | Server port (default: 8000) |
+
+## Project Structure
+
+```
+backend/
+├── src/
+│   ├── api/           # FastAPI routes
+│   │   ├── auth.py    # Authentication endpoints
+│   │   ├── todos.py   # Todo CRUD endpoints
+│   │   ├── dependencies.py  # Auth dependencies
+│   │   └── exceptions.py    # Exception handlers
+│   ├── models/        # SQLModel entities
+│   │   ├── user.py
+│   │   └── todo.py
+│   ├── schemas/       # Pydantic schemas
+│   │   ├── user.py
+│   │   └── todo.py
+│   ├── services/      # Business logic
+│   │   ├── auth_service.py
+│   │   └── todo_service.py
+│   ├── repositories/  # Data access
+│   │   ├── user_repository.py
+│   │   └── todo_repository.py
+│   ├── db/            # Database utilities
+│   │   └── connection.py
+│   ├── config.py      # Configuration
+│   └── main.py        # FastAPI app
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── contract/
+└── pyproject.toml
+```
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/signup` | Register new user |
+| POST | `/api/v1/auth/signin` | Sign in user |
+| POST | `/api/v1/auth/signout` | Sign out user |
+| GET | `/api/v1/auth/me` | Get current user |
+
+### Todos
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/todos` | List all todos |
+| POST | `/api/v1/todos` | Create new todo |
+| GET | `/api/v1/todos/{id}` | Get single todo |
+| PUT | `/api/v1/todos/{id}` | Update todo |
+| DELETE | `/api/v1/todos/{id}` | Delete todo |
+| PATCH | `/api/v1/todos/{id}/toggle` | Toggle completion |
+
+All todo endpoints require authentication via JWT token in the `Authorization` header.
